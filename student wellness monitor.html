@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Wellness Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f4f7fa; color: #333; padding-bottom: 50px; }
+    header { background: #4CAF50; color: white; text-align: center; padding: 1rem; }
+    .container { max-width: 900px; margin: auto; padding: 20px; }
+    .card { background: white; border-radius: 10px; padding: 20px; margin: 20px 0; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+    input, select, textarea, button { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; }
+    button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+    button:hover { background: #45a049; }
+    @media (min-width: 768px) { .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 Student Wellness Monitor</h1>
+    <p>Track mood, analyze wellness & get recommendations</p>
+  </header>
+
+  <div class="container">
+    <!-- Mood Check-In -->
+    <div class="card">
+      <h2>Daily Mood Check-In</h2>
+      <form id="moodForm">
+        <label for="mood">How are you feeling today?</label>
+        <select id="mood" required>
+          <option value="">Select Mood</option>
+          <option value="Happy">😊 Happy</option>
+          <option value="Neutral">😐 Neutral</option>
+          <option value="Stressed">😟 Stressed</option>
+          <option value="Sad">😢 Sad</option>
+        </select>
+        <label for="note">Add a short note:</label>
+        <textarea id="note" placeholder="Write your thoughts..."></textarea>
+        <button type="submit">Save Mood</button>
+      </form>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card">
+      <h2>Personalized Recommendation</h2>
+      <p id="recommendation">Fill in your mood to get a wellness tip!</p>
+    </div>
+
+    <!-- Trend Visualization -->
+    <div class="card">
+      <h2>Your Mood Trends</h2>
+      <canvas id="moodChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("moodForm");
+    const recommendationBox = document.getElementById("recommendation");
+    const moodData = [];
+    const labels = [];
+
+    // Chart.js Setup
+    const ctx = document.getElementById('moodChart').getContext('2d');
+    const moodChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Mood Trend',
+          data: moodData,
+          borderColor: 'green',
+          backgroundColor: 'rgba(76, 175, 80, 0.2)',
+          fill: true,
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    // Mood Value Mapping
+    const moodMap = { "Happy": 5, "Neutral": 3, "Stressed": 2, "Sad": 1 };
+
+    // Mood Recommendations
+    const moodTips = {
+      "Happy": "Keep up the positivity! Share your happiness with a friend 🌟",
+      "Neutral": "Try a fun activity today to boost your mood 🎶",
+      "Stressed": "Take a deep breath. Try meditation or a short walk 🧘",
+      "Sad": "It's okay to feel low. Talk to someone you trust 💙"
+    };
+
+    // Form Submit
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const mood = document.getElementById("mood").value;
+      const note = document.getElementById("note").value;
+
+      if (!mood) return;
+
+      // Save mood
+      labels.push("Day " + (labels.length + 1));
+      moodData.push(moodMap[mood]);
+      moodChart.update();
+
+      // Show Recommendation
+      recommendationBox.innerText = moodTips[mood];
+      form.reset();
+    });
+  </script>
+</body>
+</html>
